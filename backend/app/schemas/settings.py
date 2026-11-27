@@ -2,7 +2,7 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.schemas.common import MongoModel
+from app.schemas.common import DocModel
 
 
 class RestaurantSettingsBase(BaseModel):
@@ -44,7 +44,7 @@ class RestaurantSettingsUpdate(BaseModel):
     whatsappCountryCode: str | None = Field(default=None, max_length=4)
 
 
-class RestaurantSettingsPublic(MongoModel, RestaurantSettingsBase):
+class RestaurantSettingsPublic(DocModel, RestaurantSettingsBase):
     model_config = ConfigDict(populate_by_name=True)
 
     updatedAt: datetime | None = None

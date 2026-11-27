@@ -2,7 +2,7 @@
 
 from typing import Annotated, Any, Generic, TypeVar
 
-from bson import ObjectId
+from app.core.ids import ObjectId
 from pydantic import BaseModel, BeforeValidator, ConfigDict
 
 T = TypeVar("T")
@@ -14,11 +14,11 @@ def _stringify_object_id(value: Any) -> Any:
     return value
 
 
-# Mongo `_id` values arrive as ObjectId; expose them to the API as plain strings.
+# Document `_id` values arrive as ids; expose them to the API as plain strings.
 PyObjectId = Annotated[str, BeforeValidator(_stringify_object_id)]
 
 
-class MongoModel(BaseModel):
+class DocModel(BaseModel):
     model_config = ConfigDict(populate_by_name=True, from_attributes=True)
 
 

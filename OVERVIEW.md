@@ -36,7 +36,7 @@
 ### Backend Architecture (`/backend`)
 - **Core Framework**: Python 3.12+ with **FastAPI**
 - **ASGI Server**: Uvicorn with auto-reload
-- **Database Driver**: Motor (Async MongoDB driver for asyncio) + PyMongo
+- **Database Driver**: asyncpg (async) with a connection pool
 - **Data Validation & Schemas**: Pydantic v2 (Strict typing, JSON schema validation)
 - **Security & Cryptography**:
   - Passwords: `bcrypt` hashing with salt rounds
@@ -49,12 +49,12 @@
 
 ## 🗄️ Database & Cloud Infrastructure
 
-- **Database Engine**: **MongoDB Atlas (Cloud Cluster)**
-- **Cluster Connection**: `cluster0.z9vmrax.mongodb.net`
-- **Database Name**: `hotel_billing`
-- **Driver**: Async Motor Client with connection pooling and automated index creation
+- **Database Engine**: **PostgreSQL** (hosted on Neon in production)
+- **Connection**: `DATABASE_URL` environment variable
+- **Storage**: one table per collection, `(id text primary key, doc jsonb)`, via `app/core/pgstore.py`
+- **Driver**: asyncpg async pool with automated table and index creation
 
-### Primary MongoDB Collections:
+### Primary Collections (tables):
 1. `users`: Staff credentials, roles (`ADMIN`, `WAITER`, `KITCHEN`), personal tip UPI settings.
 2. `categories`: Food and beverage menu groupings with order sort indices.
 3. `products`: Menu items, pricing, GST tax rates, food types (`VEG`, `NON_VEG`, `EGG`), meal times.
@@ -76,7 +76,7 @@ d:\Hotel
 │   ├── app/
 │   │   ├── core/
 │   │   │   ├── config.py           # Environment variables & configuration
-│   │   │   ├── database.py         # MongoDB connection & index automation
+│   │   │   ├── database.py         # Database handle & index automation (PostgreSQL)
 │   │   │   ├── deps.py             # FastAPI dependency injection & Auth guards
 │   │   │   ├── security.py         # Password hashing & JWT generation
 │   │   │   └── utils.py            # Date, currency, and string helpers
@@ -189,7 +189,7 @@ d:\Hotel
 
 ## 📅 Daily Changelog & Update History
 
-- **Table Status Sync & Auto-Reconciliation**: Implemented backend table auto-healing startup routine (`reconcile_table_statuses`) to release orphaned table statuses back to `FREE` in MongoDB, and synchronized frontend `WaiterTablesPage` counts, filters, and cards to match real active orders.
+- **Table Status Sync & Auto-Reconciliation**: Implemented backend table auto-healing startup routine (`reconcile_table_statuses`) to release orphaned table statuses back to `FREE` in the database, and synchronized frontend `WaiterTablesPage` counts, filters, and cards to match real active orders.
 - **Admin UPI & QR Engine**: Added primary UPI ID configuration and device photo upload in Admin Settings with live dynamic amount QR code generation on the Waiter Billing screen.
 - **Waiter Close Order UX**: Removed redundant "Open Bill" button and made "Pay Bill →" a full-width primary CTA.
 - **Mouse-Wheel Scroll Containment**: Fixed sidebar scroll leakage to main page using `overscroll-contain` and tuned KDS viewport height.

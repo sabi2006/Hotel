@@ -9,7 +9,7 @@ from app.models.enums import (
     OrderStatus,
     PaymentStatus,
 )
-from app.schemas.common import MongoModel, PyObjectId
+from app.schemas.common import DocModel, PyObjectId
 
 
 class CustomerInfo(BaseModel):
@@ -19,7 +19,7 @@ class CustomerInfo(BaseModel):
     phone: str | None = Field(default=None, max_length=20)
 
 
-class OrderItemPublic(MongoModel):
+class OrderItemPublic(DocModel):
     model_config = ConfigDict(populate_by_name=True)
 
     itemId: PyObjectId
@@ -43,7 +43,7 @@ class OrderItemPublic(MongoModel):
     cancellationReason: CancellationReason | None = None
 
 
-class OrderPublic(MongoModel):
+class OrderPublic(DocModel):
     model_config = ConfigDict(populate_by_name=True)
 
     id: PyObjectId = Field(alias="_id")

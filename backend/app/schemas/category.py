@@ -2,7 +2,7 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.schemas.common import MongoModel, PyObjectId
+from app.schemas.common import DocModel, PyObjectId
 
 
 class CategoryBase(BaseModel):
@@ -23,7 +23,7 @@ class CategoryUpdate(BaseModel):
     isActive: bool | None = None
 
 
-class CategoryPublic(MongoModel):
+class CategoryPublic(DocModel):
     model_config = ConfigDict(populate_by_name=True)
 
     id: PyObjectId = Field(alias="_id")

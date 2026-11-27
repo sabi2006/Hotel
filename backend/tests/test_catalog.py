@@ -237,25 +237,25 @@ def test_tables_sort_numerically_not_lexicographically(client):
     assert [t["tableNumber"] for t in listed] == ["1", "2", "10"]
 
 
-def test_occupied_table_cannot_be_deleted(client, fake_db):
+def test_occupied_table_cannot_be_deleted(client, edit_doc):
     token = admin_token(client)
     created = client.post(
         "/api/tables", json={"tableNumber": "7"}, headers=auth_header(token)
     ).json()
 
     # Stand in for phase 3 seating a party at this table.
-    fake_db.tables.documents[0]["status"] = "OCCUPIED"
+    edit_doc("tables", lambda d: d.update(status="OCCUPIED"))
 
     blocked = client.delete("/api/tables/" + created["_id"], headers=auth_header(token))
     assert blocked.status_code == 409
 
 
-def test_occupied_table_cannot_be_deactivated(client, fake_db):
+def test_occupied_table_cannot_be_deactivated(client, edit_doc):
     token = admin_token(client)
     created = client.post(
         "/api/tables", json={"tableNumber": "8"}, headers=auth_header(token)
     ).json()
-    fake_db.tables.documents[0]["status"] = "OCCUPIED"
+    edit_doc("tables", lambda d: d.update(status="OCCUPIED"))
 
     blocked = client.patch(
         "/api/tables/" + created["_id"], json={"isActive": False}, headers=auth_header(token)
@@ -263,11 +263,11 @@ def test_occupied_table_cannot_be_deactivated(client, fake_db):
     assert blocked.status_code == 409
 
 
-def test_tables_can_be_filtered_by_status(client, fake_db):
+def test_tables_can_be_filtered_by_status(client, edit_doc):
     token = admin_token(client)
     for number in ["1", "2"]:
         client.post("/api/tables", json={"tableNumber": number}, headers=auth_header(token))
-    fake_db.tables.documents[0]["status"] = "OCCUPIED"
+    edit_doc("tables", lambda d: d.update(status="OCCUPIED"), {"tableNumber": "1"})
 
     free = client.get("/api/tables?status=FREE", headers=auth_header(token)).json()
     occupied = client.get("/api/tables?status=OCCUPIED", headers=auth_header(token)).json()

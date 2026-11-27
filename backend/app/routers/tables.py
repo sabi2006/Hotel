@@ -5,7 +5,7 @@ status is driven by the active order, which phase 3 introduces.
 """
 
 from fastapi import APIRouter, HTTPException, Query, status
-from pymongo.errors import DuplicateKeyError
+from app.core.pgstore import DuplicateKeyError
 
 from app.core.database import get_database
 from app.core.deps import AdminUser, CurrentUser

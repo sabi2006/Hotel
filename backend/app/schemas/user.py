@@ -3,7 +3,7 @@ from datetime import datetime
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 from app.models.enums import UserRole
-from app.schemas.common import MongoModel, PyObjectId
+from app.schemas.common import DocModel, PyObjectId
 
 
 class UserBase(BaseModel):
@@ -50,7 +50,7 @@ class PasswordReset(BaseModel):
     newPassword: str = Field(min_length=6, max_length=72)
 
 
-class WaiterTipQr(MongoModel):
+class WaiterTipQr(DocModel):
     """Only what is needed to show a tip QR at the table.
 
     Readable by any signed-in user - a waiter settling a colleague table needs
@@ -65,7 +65,7 @@ class WaiterTipQr(MongoModel):
     tipQrImage: str | None = None
 
 
-class UserPublic(MongoModel):
+class UserPublic(DocModel):
     model_config = ConfigDict(populate_by_name=True)
 
     id: PyObjectId = Field(alias="_id")

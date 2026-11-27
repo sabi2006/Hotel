@@ -6,7 +6,29 @@ Lets the auth/user endpoints be tested without a running MongoDB server.
 import re
 from copy import deepcopy
 
-from bson import ObjectId
+from app.core.ids import ObjectId
+
+
+def _matches_dotted(document: dict, key: str, condition) -> bool:
+    """``"items.field"`` over an array of objects, as the real database evaluates it:
+    a positive condition matches if any element does; ``$ne`` is its negation; null
+    also matches a missing / non-array path (but not an empty array)."""
+    outer, inner = key.split(".", 1)
+    array = document.get(outer)
+    values = [e.get(inner) for e in array if isinstance(e, dict)] if isinstance(array, list) else []
+
+    def positive(wanted) -> bool:
+        if wanted is None:
+            return any(v is None for v in values) or not isinstance(array, list)
+        return any(v == wanted for v in values)
+
+    if isinstance(condition, dict):
+        if "$ne" in condition:
+            return not positive(condition["$ne"])
+        if "$in" in condition:
+            return any(positive(w) for w in condition["$in"])
+        raise NotImplementedError(f"dotted condition {condition}")
+    return positive(condition)
 
 
 def _matches(document: dict, query: dict) -> bool:
@@ -15,11 +37,19 @@ def _matches(document: dict, query: dict) -> bool:
             if not any(_matches(document, sub) for sub in condition):
                 return False
             continue
+        if "." in key:
+            if not _matches_dotted(document, key, condition):
+                return False
+            continue
         value = document.get(key)
         if isinstance(condition, dict):
             if "$ne" in condition and value == condition["$ne"]:
                 return False
             if "$in" in condition and value not in condition["$in"]:
+                return False
+            if "$nin" in condition and value in condition["$nin"]:
+                return False
+            if "$exists" in condition and (key in document) != bool(condition["$exists"]):
                 return False
             if "$gte" in condition and (value is None or value < condition["$gte"]):
                 return False
@@ -85,7 +115,7 @@ class FakeCollection:
         return "index"
 
     async def insert_one(self, document: dict):
-        from pymongo.errors import DuplicateKeyError
+        from app.core.pgstore import DuplicateKeyError
 
         for key in self.unique_keys:
             if key in self.sparse_keys and key not in document:
@@ -174,6 +204,9 @@ class FakeClient:
 
     def __getitem__(self, name: str) -> FakeDatabase:
         return self._database
+
+    async def ping(self):
+        return None
 
     async def close(self):
         return None

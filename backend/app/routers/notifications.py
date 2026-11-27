@@ -1,6 +1,6 @@
 """Notification endpoints for managing user alerts."""
 
-from bson import ObjectId
+from app.core.ids import ObjectId
 from fastapi import APIRouter, HTTPException, Query, status
 
 from app.core.database import get_database

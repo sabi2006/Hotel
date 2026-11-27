@@ -1,7 +1,7 @@
 """Menu category management. Admin writes; any signed-in user may read."""
 
 from fastapi import APIRouter, HTTPException, Query, status
-from pymongo.errors import DuplicateKeyError
+from app.core.pgstore import DuplicateKeyError
 
 from app.core.database import get_database
 from app.core.deps import AdminUser, CurrentUser

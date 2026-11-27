@@ -2,7 +2,7 @@
 
 from datetime import datetime, timezone
 
-from bson import ObjectId
+from app.core.ids import ObjectId
 from fastapi import HTTPException, status
 
 

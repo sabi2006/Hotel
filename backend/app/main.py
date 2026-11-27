@@ -1,7 +1,7 @@
 import logging
 from contextlib import asynccontextmanager
 from typing import Any
-from bson import ObjectId
+from app.core.ids import ObjectId
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -13,8 +13,8 @@ from fastapi.staticfiles import StaticFiles
 
 from app.core.config import settings
 from app.core.database import (
-    close_mongo_connection,
-    connect_to_mongo,
+    close_db,
+    connect_to_db,
     ensure_indexes,
     get_database,
 )
@@ -105,7 +105,7 @@ async def bootstrap_admin() -> None:
 import re
 
 async def sanitize_product_images() -> None:
-    """Normalize and clean existing product image paths in MongoDB."""
+    """Normalize and clean existing product image paths in the database."""
     db = get_database()
     cursor = db.products.find({"image": {"$exists": True, "$ne": None}})
     async for product in cursor:
@@ -133,7 +133,7 @@ async def sanitize_product_images() -> None:
 
 
 async def sync_brand_settings() -> None:
-    """Ensure brand settings in MongoDB default to SPICE GARDEN."""
+    """Ensure brand settings in the database default to SPICE GARDEN."""
     db = get_database()
     setting = await db.settings.find_one({"_id": "restaurant"})
     if setting and setting.get("restaurantName") in ("My Restaurant", "Restaurant POS", "Demo Restaurant", None):
@@ -145,7 +145,7 @@ async def sync_brand_settings() -> None:
 
 
 async def reconcile_table_statuses() -> None:
-    """Synchronize table.status with actual live open orders in MongoDB."""
+    """Synchronize table.status with actual live open orders in the database."""
     try:
         db = get_database()
         open_statuses = ["DRAFT", "SENT_TO_KITCHEN", "PREPARING", "READY", "SERVED", "PAYMENT_PENDING"]
@@ -183,17 +183,17 @@ async def reconcile_table_statuses() -> None:
 async def lifespan(app: FastAPI):
     check_configuration()
     try:
-        await connect_to_mongo()
+        await connect_to_db()
         await ensure_indexes()
         await bootstrap_admin()
         await sanitize_product_images()
         await sync_brand_settings()
         await reconcile_table_statuses()
-        logger.info("Connected to MongoDB database '%s'", settings.MONGODB_DB)
+        logger.info("Database ready")
     except Exception as exc:
-        logger.error("MongoDB initialization deferred: %s", exc)
+        logger.error("Database initialization deferred: %s", exc)
     yield
-    await close_mongo_connection()
+    await close_db()
 
 
 app = FastAPI(

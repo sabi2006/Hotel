@@ -15,7 +15,7 @@ Two deliberate properties:
 import logging
 from typing import Any
 
-from bson import ObjectId
+from app.core.ids import ObjectId
 
 from app.core.database import get_database
 from app.core.utils import utcnow

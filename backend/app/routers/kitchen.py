@@ -105,7 +105,7 @@ async def kitchen_board(
     completedLimit: int = Query(default=20, ge=0, le=100),
 ) -> KitchenBoard:
     """The four columns of the kitchen display, in one call."""
-    # An explicit $in (rather than $nin) lets Mongo use the (orderStatus, createdAt)
+    # An explicit $in (rather than $nin) lets the database use the (orderStatus, createdAt)
     # index instead of scanning every order ever taken. Oldest ticket first.
     cursor = (
         get_database()

@@ -4,10 +4,10 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.models.enums import AuditAction, UserRole
-from app.schemas.common import MongoModel, PyObjectId
+from app.schemas.common import DocModel, PyObjectId
 
 
-class AuditLogPublic(MongoModel):
+class AuditLogPublic(DocModel):
     model_config = ConfigDict(populate_by_name=True)
 
     id: PyObjectId = Field(alias="_id")

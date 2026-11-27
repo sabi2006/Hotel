@@ -8,7 +8,7 @@ A UPI tip goes directly to the waiter through their own QR, so the app records
 that it happened rather than moving the money.
 """
 
-from bson import ObjectId
+from app.core.ids import ObjectId
 from fastapi import APIRouter, HTTPException, Query, status
 
 from app.core.database import get_database

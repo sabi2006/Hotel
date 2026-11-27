@@ -14,9 +14,12 @@ class Settings(BaseSettings):
     API_PREFIX: str = "/api"
     DEBUG: bool = True
 
-    # --- Mongo ---
-    MONGODB_URI: str = "mongodb://localhost:27017"
-    MONGODB_DB: str = "hotel_billing"
+    # --- PostgreSQL ---
+    # Hosted Postgres (Neon, Supabase ...) gives one connection URL, e.g.
+    # postgresql://user:password@host/dbname?sslmode=require
+    DATABASE_URL: str = "postgresql://postgres:postgres@localhost:5432/hotel_billing"
+    DATABASE_NAME: str = "hotel_billing"  # label only; the database is chosen by the URL
+    DB_POOL_MAX: int = 5
 
     # --- Auth ---
     JWT_SECRET: str = "change-me-in-production"

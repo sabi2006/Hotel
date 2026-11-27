@@ -8,9 +8,9 @@ Displaying a UPI QR is not a payment. Nothing here marks money as received until
 a person confirms it, which keeps the door open for a real gateway later.
 """
 
-from bson import ObjectId
+from app.core.ids import ObjectId
 from fastapi import APIRouter, HTTPException, Query, status
-from pymongo.errors import DuplicateKeyError
+from app.core.pgstore import DuplicateKeyError
 
 from app.core.database import get_database
 from app.core.deps import AdminUser, CurrentUser

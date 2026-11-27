@@ -1,8 +1,8 @@
 """User persistence logic shared by the auth and user-management routers."""
 
-from bson import ObjectId
+from app.core.ids import ObjectId
 from fastapi import HTTPException, status
-from pymongo.errors import DuplicateKeyError
+from app.core.pgstore import DuplicateKeyError
 
 from app.core.database import get_database
 from app.core.security import hash_password

@@ -3,7 +3,7 @@ from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.models.enums import PaymentMethod
-from app.schemas.common import MongoModel, PyObjectId
+from app.schemas.common import DocModel, PyObjectId
 
 
 class PaymentCreate(BaseModel):
@@ -33,7 +33,7 @@ class PaymentVoid(BaseModel):
     reason: str = Field(min_length=3, max_length=200)
 
 
-class PaymentPublic(MongoModel):
+class PaymentPublic(DocModel):
     model_config = ConfigDict(populate_by_name=True)
 
     id: PyObjectId = Field(alias="_id")

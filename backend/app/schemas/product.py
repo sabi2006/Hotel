@@ -3,7 +3,7 @@ from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.models.enums import FoodType, MealType
-from app.schemas.common import MongoModel, PyObjectId
+from app.schemas.common import DocModel, PyObjectId
 
 
 class ProductBase(BaseModel):
@@ -36,7 +36,7 @@ class ProductUpdate(BaseModel):
     isAvailable: bool | None = None
 
 
-class ProductPublic(MongoModel):
+class ProductPublic(DocModel):
     model_config = ConfigDict(populate_by_name=True)
 
     id: PyObjectId = Field(alias="_id")

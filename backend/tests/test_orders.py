@@ -353,7 +353,7 @@ def test_sent_items_cannot_be_edited_or_removed(client):
     assert removed.status_code == 409
 
 
-def test_order_status_follows_the_slowest_item(client, fake_db):
+def test_order_status_follows_the_slowest_item(client, edit_doc):
     """One order, three items, three different kitchen states."""
     token = admin_token(client)
     menu = setup_menu(client, token)
@@ -363,14 +363,13 @@ def test_order_status_follows_the_slowest_item(client, fake_db):
     client.post(f"/api/orders/{order['_id']}/send-kitchen", headers=auth_header(token))
 
     # Re-read each time: saving the order replaces the stored document.
-    fake_db.orders.documents[0]["items"][0]["kitchenStatus"] = "PREPARING"
+    edit_doc("orders", lambda d: d["items"][0].update(kitchenStatus="PREPARING"))
     preparing = client.patch(
         f"/api/orders/{order['_id']}", json={}, headers=auth_header(token)
     ).json()
     assert preparing["orderStatus"] == "PREPARING"
 
-    for item in fake_db.orders.documents[0]["items"]:
-        item["kitchenStatus"] = "READY"
+    edit_doc("orders", lambda d: [i.update(kitchenStatus="READY") for i in d["items"]])
     refreshed = client.patch(
         f"/api/orders/{order['_id']}", json={}, headers=auth_header(token)
     ).json()
@@ -378,7 +377,7 @@ def test_order_status_follows_the_slowest_item(client, fake_db):
     assert refreshed["readyAt"] is not None
 
 
-def test_waiter_serves_ready_items(client, fake_db):
+def test_waiter_serves_ready_items(client, edit_doc):
     token = admin_token(client)
     menu = setup_menu(client, token)
     order = open_order(client, token, menu["table"]["_id"])
@@ -388,7 +387,7 @@ def test_waiter_serves_ready_items(client, fake_db):
     too_early = client.post(f"/api/orders/{order['_id']}/serve", headers=auth_header(token))
     assert too_early.status_code == 409
 
-    fake_db.orders.documents[0]["items"][0]["kitchenStatus"] = "READY"
+    edit_doc("orders", lambda d: d["items"][0].update(kitchenStatus="READY"))
     served = client.post(f"/api/orders/{order['_id']}/serve", headers=auth_header(token)).json()
 
     assert served["orderStatus"] == "SERVED"
@@ -455,14 +454,14 @@ def test_sent_order_cannot_be_discarded(client):
     assert response.status_code == 409
 
 
-def test_settled_order_is_read_only_for_waiters(client, fake_db):
+def test_settled_order_is_read_only_for_waiters(client, edit_doc):
     """Business rules 1 and 7."""
     token = admin_token(client)
     menu = setup_menu(client, token)
     order = open_order(client, token, menu["table"]["_id"])
     add_item(client, token, order["_id"], menu["biriyani"]["_id"], 1)
 
-    fake_db.orders.documents[0]["orderStatus"] = "CLOSED"
+    edit_doc("orders", lambda d: d.update(orderStatus="CLOSED"))
     staff = waiter_token(client)
 
     blocked = client.post(

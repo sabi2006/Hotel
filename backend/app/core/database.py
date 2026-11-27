@@ -1,58 +1,44 @@
-"""MongoDB connection handling using the PyMongo async driver."""
+"""Database access: a PostgreSQL document store (see ``pgstore``)."""
 
 import asyncio
 import logging
 
-from pymongo import AsyncMongoClient
-from pymongo.asynchronous.database import AsyncDatabase
-from pymongo.errors import PyMongoError
-
 from app.core.config import settings
+from app.core.pgstore import DuplicateKeyError, PgClient  # noqa: F401  (re-exported)
 
 logger = logging.getLogger("hotel.database")
 
-_client: AsyncMongoClient | None = None
+# The active client. Tests assign an in-memory stand-in here to skip the connection.
+_client: PgClient | None = None
 
 
-from tests.fake_mongo import FakeClient
+def _new_client() -> PgClient:
+    return PgClient(settings.DATABASE_URL, max_size=settings.DB_POOL_MAX)
 
 
-
-async def connect_to_mongo() -> None:
+async def connect_to_db() -> None:
     global _client
-    if _client is not None:
-        return
-
-    uris_to_try = [settings.MONGODB_URI]
-
-    for uri in uris_to_try:
-        try:
-            client = AsyncMongoClient(uri, tz_aware=True, serverSelectionTimeoutMS=2000)
-            await client.admin.command("ping")
-            _client = client
-            label = "MongoDB Atlas" if "mongodb+srv" in uri else "Local MongoDB"
-            logger.info("Successfully connected to %s", label)
-            return
-        except Exception as error:
-            masked = uri.split("@")[-1] if "@" in uri else uri
-            logger.warning("Could not connect to MongoDB at %s: %s", masked, error)
-
-    logger.warning("Starting with in-memory database fallback so POS app is immediately operational.")
-    _client = FakeClient()
+    if _client is None:
+        _client = _new_client()
+    # Connects, creates the tables if needed and proves the database answers.
+    await _client.ping()
+    logger.info("Connected to PostgreSQL")
 
 
-async def close_mongo_connection() -> None:
+async def close_db() -> None:
     global _client
     if _client is not None:
         await _client.close()
         _client = None
 
 
-def get_database() -> AsyncDatabase:
+def get_database():
+    """The database handle. The pool opens itself on first query, so a cold
+    serverless start works even if the startup hook did not run."""
     global _client
     if _client is None:
-        _client = FakeClient()
-    return _client[settings.MONGODB_DB]
+        _client = _new_client()
+    return _client[settings.DATABASE_NAME]
 
 
 async def ensure_indexes() -> None:

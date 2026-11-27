@@ -4,10 +4,10 @@ from datetime import datetime
 from pydantic import ConfigDict, Field
 
 from app.models.enums import NotificationType
-from app.schemas.common import MongoModel, PyObjectId
+from app.schemas.common import DocModel, PyObjectId
 
 
-class NotificationPublic(MongoModel):
+class NotificationPublic(DocModel):
     model_config = ConfigDict(populate_by_name=True)
 
     id: PyObjectId = Field(alias="_id")
@@ -24,6 +24,6 @@ class NotificationPublic(MongoModel):
     createdAt: datetime
 
 
-class NotificationListResponse(MongoModel):
+class NotificationListResponse(DocModel):
     items: list[NotificationPublic]
     unreadCount: int

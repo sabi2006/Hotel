@@ -3,7 +3,7 @@ from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.models.enums import TableStatus
-from app.schemas.common import MongoModel, PyObjectId
+from app.schemas.common import DocModel, PyObjectId
 
 
 class TableBase(BaseModel):
@@ -22,7 +22,7 @@ class TableUpdate(BaseModel):
     isActive: bool | None = None
 
 
-class TablePublic(MongoModel):
+class TablePublic(DocModel):
     model_config = ConfigDict(populate_by_name=True)
 
     id: PyObjectId = Field(alias="_id")

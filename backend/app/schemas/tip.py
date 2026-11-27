@@ -3,7 +3,7 @@ from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.models.enums import TipMethod
-from app.schemas.common import MongoModel, PyObjectId
+from app.schemas.common import DocModel, PyObjectId
 
 
 class TipCreate(BaseModel):
@@ -20,7 +20,7 @@ class TipVoid(BaseModel):
     reason: str = Field(min_length=3, max_length=200)
 
 
-class TipPublic(MongoModel):
+class TipPublic(DocModel):
     model_config = ConfigDict(populate_by_name=True)
 
     id: PyObjectId = Field(alias="_id")

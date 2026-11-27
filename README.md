@@ -1,14 +1,14 @@
 # Restaurant Billing & Order Management System
 
 A single React application with three role-based panels — **Admin**, **Waiter**, **Kitchen** —
-backed by a FastAPI + MongoDB API.
+backed by a FastAPI + PostgreSQL API.
 
 | Layer    | Stack                                                              |
 | -------- | ------------------------------------------------------------------ |
 | Frontend | React 19, Vite, TypeScript, Tailwind CSS v4, React Router, Axios     |
 | Realtime | Native WebSockets (`/ws`), role-scoped broadcast rooms               |
-| Backend  | Python, FastAPI, Pydantic v2, PyMongo (async driver), JWT            |
-| Database | MongoDB                                                             |
+| Backend  | Python, FastAPI, Pydantic v2, asyncpg, JWT                          |
+| Database | PostgreSQL (JSONB document tables)                                  |
 
 ---
 
@@ -31,9 +31,8 @@ backed by a FastAPI + MongoDB API.
 
 - **Node.js** 20+ (tested on 24)
 - **Python** 3.11+ (tested on 3.14)
-- **MongoDB** — either a local `mongod` on `localhost:27017`, or a free
-  [MongoDB Atlas](https://www.mongodb.com/cloud/atlas) cluster.
-  Nothing else needs installing; the backend creates its own collections and indexes.
+- **PostgreSQL** 14+ — a local server, or a free hosted one such as [Neon](https://neon.tech).
+  Nothing else needs installing; the backend creates its own tables and indexes.
 
 ---
 
@@ -57,8 +56,7 @@ API docs: <http://localhost:8000/docs> · Health check: <http://localhost:8000/a
 
 | Variable                   | Notes                                                              |
 | -------------------------- | ------------------------------------------------------------------ |
-| `MONGODB_URI`              | `mongodb://localhost:27017` or your Atlas `mongodb+srv://...` URI    |
-| `MONGODB_DB`               | Database name (default `hotel_billing`)                             |
+| `DATABASE_URL`             | `postgresql://user:password@host/dbname?sslmode=require`            |
 | `JWT_SECRET`               | **Change this.** `python -c "import secrets; print(secrets.token_urlsafe(48))"` |
 | `BOOTSTRAP_ADMIN_EMAIL`    | First admin, created only when no admin exists yet                  |
 | `BOOTSTRAP_ADMIN_PASSWORD` | Change immediately after the first login                            |
@@ -90,8 +88,8 @@ cd backend
 .venv/Scripts/python.exe -m pytest tests -q
 ```
 
-The suite runs against an in-memory MongoDB stand-in (`tests/fake_mongo.py`), so **no running
-MongoDB is required**. It covers registration, login, JWT validation, disabled accounts,
+The suite runs against an in-memory stand-in (`tests/fake_store.py`), so **no running
+database is required**. Set `TEST_DATABASE_URL` to run the same tests against a real PostgreSQL. It covers registration, login, JWT validation, disabled accounts,
 role-based access and password changes; category/product/table CRUD with their uniqueness and
 referential rules; and the whole order workflow — GST maths, price snapshots, add-on rounds,
 the table lifecycle, derived order status, and the cancellation rules; and the kitchen board,

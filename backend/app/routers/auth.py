@@ -1,4 +1,4 @@
-from bson import ObjectId
+from app.core.ids import ObjectId
 from fastapi import APIRouter, HTTPException, Request, status
 
 from app.core.config import settings

@@ -117,7 +117,7 @@ def refresh(order: dict) -> dict:
 
 
 async def next_sequence(name: str) -> int:
-    """Atomic counter. Mongo guarantees the increment even under concurrency."""
+    """Atomic counter. The database guarantees the increment even under concurrency."""
     document = await get_database().counters.find_one_and_update(
         {"_id": name},
         {"$inc": {"seq": 1}},
@@ -130,7 +130,7 @@ async def next_sequence(name: str) -> int:
 async def allocate_order_identifiers() -> tuple[int, str]:
     """Sequential order number plus a readable invoice number.
 
-    Customer-facing bills must never show a Mongo ObjectId.
+    Customer-facing bills must never show a raw database id.
     """
     year = utcnow().year
     sequence = await next_sequence(f"orders-{year}")

@@ -2,7 +2,7 @@
 
 import logging
 
-from bson import ObjectId
+from app.core.ids import ObjectId
 from fastapi import APIRouter, Query, WebSocket, WebSocketDisconnect
 
 from app.core.database import get_database

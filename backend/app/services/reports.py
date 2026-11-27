@@ -1,6 +1,6 @@
 """Report aggregation.
 
-Numbers are summed in Python over a filtered cursor rather than in a Mongo
+Numbers are summed in Python over a filtered cursor rather than in a database
 aggregation pipeline. At restaurant scale - thousands of orders a month, and the
 queries are index-backed on createdAt - the difference is not measurable, and it
 keeps one code path that is straightforward to read and to test. If a site ever

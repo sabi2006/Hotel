@@ -2,8 +2,8 @@
 
 from typing import Annotated, Iterable
 
-from bson import ObjectId
-from bson.errors import InvalidId
+from app.core.ids import ObjectId
+from app.core.ids import InvalidId
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
