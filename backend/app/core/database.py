@@ -17,8 +17,6 @@ _client: AsyncMongoClient | None = None
 from tests.fake_mongo import FakeClient
 
 
-FALLBACK_ATLAS_URI = "mongodb+srv://sabiahamed7_db_user:0NjHQbYzTyhUt0CO@cluster0.z9vmrax.mongodb.net/?appName=Cluster0"
-
 
 async def connect_to_mongo() -> None:
     global _client
@@ -26,8 +24,6 @@ async def connect_to_mongo() -> None:
         return
 
     uris_to_try = [settings.MONGODB_URI]
-    if FALLBACK_ATLAS_URI and settings.MONGODB_URI != FALLBACK_ATLAS_URI:
-        uris_to_try.append(FALLBACK_ATLAS_URI)
 
     for uri in uris_to_try:
         try:
